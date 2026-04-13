@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyRequest — Logiciel de gestion de parc automobile</title>
+<meta name="description" content="Logiciel de gestion de parc automobile : réservation de véhicules, armoire à clés connectée, carnet de bord électronique, autopartage et suivi des coûts. Solution française RGPD, SaaS ou On Premise.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:        #AB2346;
+  --red-dark:   #8C1A37;
+  --red-light:  #F9EEF2;
+  --black:      #0D0D0D;
+  --white:      #FFFFFF;
+  --cream:      #F8F9FA;
+  --navy:       #3D3270;
+  --navy-light: #EEEDF6;
+  --b80: rgba(13,13,13,0.80);
+  --b50: rgba(13,13,13,0.50);
+  --b20: rgba(13,13,13,0.20);
+  --b08: rgba(13,13,13,0.08);
+  --b04: rgba(13,13,13,0.04);
+  --r:    6px;
+  --rlg: 12px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Barlow', sans-serif;
+  color: var(--black);
+  background: var(--white);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid var(--b08);
+  height: 68px;
+  display: flex; align-items: center;
+  padding: 0 6%;
+}
+.nav-logo {
+  font-family: 'Barlow', sans-serif;
+  font-size: 20px; font-weight: 300;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--black); text-decoration: none;
+}
+.nav-logo strong { font-weight: 900; }
+.nav-right { display: flex; align-items: center; gap: 32px; margin-left: auto; }
+.nav-link {
+  font-size: 14px; font-weight: 500; color: var(--b50);
+  text-decoration: none; transition: color .2s;
+}
+.nav-link:hover { color: var(--black); }
+.nav-cta {
+  background: var(--red); color: var(--white);
+  font-size: 14px; font-weight: 700;
+  letter-spacing: .5px; padding: 10px 22px;
+  border-radius: var(--r); text-decoration: none;
+  transition: background .2s;
+}
+.nav-cta:hover { background: var(--red-dark); }
+
+/* ─── HERO ─── */
+.hero {
+  padding: 130px 6% 80px;
+  background: var(--white);
+}
+.hero-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: 1.1fr 0.9fr;
+  gap: 80px; align-items: start;
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--red); margin-bottom: 24px;
+}
+.eyebrow::before { content:''; width:22px; height:2px; background:var(--red); }
+h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(48px, 5.5vw, 78px);
+  font-weight: 900; text-transform: uppercase;
+  letter-spacing: -1px; line-height: .95;
+  color: var(--black); margin-bottom: 26px;
+}
+h1 .accent { color: var(--red); }
+.hero-sub {
+  font-size: 17px; font-weight: 300;
+  color: var(--b50); line-height: 1.75;
+  max-width: 520px; margin-bottom: 36px;
+}
+.bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 44px; }
+.bullets li {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 15px; font-weight: 500; color: var(--black);
+}
+.bullets li::before {
+  content:''; width:6px; height:6px;
+  background: var(--red); border-radius: 50%; flex-shrink: 0;
+}
+.kpis {
+  display: flex; align-items: center; gap: 28px;
+  padding-top: 32px; border-top: 1px solid var(--b08);
+}
+.kpi-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 30px; font-weight: 900;
+  color: var(--black); letter-spacing: -1px; line-height: 1;
+}
+.kpi-num sup { font-size: 18px; color: var(--red); }
+.kpi-lbl { font-size: 12px; font-weight: 400; color: var(--b50); margin-top: 2px; }
+.kpi-sep { width:1px; height:36px; background: var(--b08); }
+
+/* ─── FORM ─── */
+.form-box {
+  background: var(--cream);
+  border-radius: var(--rlg);
+  padding: 36px 32px;
+  border: 1px solid var(--b08);
+  position: sticky; top: 84px;
+}
+.form-h {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 26px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: -.5px;
+  color: var(--black); margin-bottom: 4px;
+}
+.form-sub-label {
+  font-size: 12px; font-weight: 400; color: var(--b50);
+  display: flex; align-items: center; gap: 6px; margin-bottom: 22px;
+}
+.form-sub-label::before { content:''; width:6px; height:6px; background:#22C55E; border-radius:50%; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.frow.full { grid-template-columns: 1fr; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--b50);
+}
+.fg input, .fg select {
+  background: var(--white);
+  border: 1px solid var(--b20);
+  border-radius: var(--r);
+  padding: 11px 14px;
+  font-size: 14px; font-family: 'Barlow', sans-serif;
+  font-weight: 400; color: var(--black);
+  outline: none; transition: border-color .2s;
+  -webkit-appearance: none; appearance: none;
+}
+.fg input::placeholder { color: var(--b20); }
+.fg input:focus, .fg select:focus { border-color: var(--red); }
+.fg select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230D0D0D' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 36px;
+}
+.btn-submit {
+  width: 100%; margin-top: 8px;
+  background: var(--red); color: var(--white);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1px;
+  border: none; cursor: pointer; padding: 14px;
+  border-radius: var(--r); transition: background .2s, transform .15s;
+}
+.btn-submit:hover { background: var(--red-dark); transform: translateY(-1px); }
+.form-legal {
+  margin-top: 12px; font-size: 11px; font-weight: 400;
+  color: var(--b20); text-align: center;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+
+/* ─── LOGOS STRIP ─── */
+.logos-strip { background: var(--black); padding: 28px 6%; }
+.logos-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+}
+.logos-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: rgba(255,255,255,.4);
+  flex-shrink: 0; white-space: nowrap;
+}
+.logos-items {
+  display: flex; align-items: center;
+  gap: 40px; flex-wrap: wrap; flex: 1;
+}
+.logo-item {
+  display: flex; align-items: center; justify-content: center;
+  height: 36px; opacity: .55;
+  filter: brightness(0) invert(1);
+  transition: opacity .2s;
+}
+.logo-item:hover { opacity: 1; }
+.logo-item img {
+  height: 100%; width: auto;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+/* ─── PAIN POINTS ─── */
+.pain-section {
+  background: var(--cream);
+  padding: 72px 6%;
+}
+.pain-inner {
+  max-width: 1280px; margin: 0 auto;
+}
+.pain-header {
+  text-align: center; margin-bottom: 48px;
+}
+.pain-header h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 900; text-transform: uppercase;
+  letter-spacing: -1px; line-height: 1;
+  color: var(--black); margin-bottom: 12px;
+}
+.pain-header h2 .accent { color: var(--red); }
+.pain-header p {
+  font-size: 15px; font-weight: 300; color: var(--b50);
+  max-width: 600px; margin: 0 auto; line-height: 1.7;
+}
+.pain-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.pain-card {
+  background: var(--white);
+  border-radius: var(--rlg);
+  padding: 32px 28px;
+  border: 1px solid var(--b08);
+  display: flex; flex-direction: column; gap: 14px;
+  transition: border-color .2s;
+}
+.pain-card:hover { border-color: var(--red); }
+.pain-icon {
+  width: 48px; height: 48px;
+  background: var(--red-light);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.pain-title {
+  font-size: 17px; font-weight: 800;
+  color: var(--black); letter-spacing: -.2px;
+}
+.pain-before {
+  font-size: 13px; font-weight: 400;
+  color: var(--b50); line-height: 1.6;
+  padding: 10px 14px;
+  background: #FEF2F2;
+  border-left: 3px solid #EF4444;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+.pain-after {
+  font-size: 13px; font-weight: 500;
+  color: var(--red-dark); line-height: 1.6;
+  padding: 10px 14px;
+  background: #F0FDF4;
+  border-left: 3px solid #22C55E;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+
+/* ─── ARGUMENTS CLES ─── */
+.stats-section { background: var(--red); padding: 52px 6%; }
+.stats-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4,1fr);
+}
+.stat-card {
+  background: transparent; padding: 28px 24px;
+  border-right: 1px solid rgba(255,255,255,.15);
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.stat-card:last-child { border-right: none; }
+.stat-icon {
+  width: 54px; height: 54px;
+  background: rgba(255,255,255,.12);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.stat-n-txt {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 19px; font-weight: 900;
+  color: var(--white); letter-spacing: -.3px;
+  text-transform: uppercase; line-height: 1.15;
+}
+.stat-l { font-size: 12px; font-weight: 400; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+/* ─── SECTION TITLES ─── */
+.sec { padding: 100px 6%; }
+.sec-inner { max-width: 1280px; margin: 0 auto; }
+h2.sh {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(36px, 4.5vw, 56px);
+  font-weight: 900; text-transform: uppercase;
+  letter-spacing: -1.5px; line-height: .95;
+  color: var(--black); margin-bottom: 16px;
+}
+h2.sh .accent { color: var(--red); }
+h2.sh-white { color: var(--white); }
+h2.sh-white .accent { color: var(--red); }
+.slead {
+  font-size: 16px; font-weight: 300;
+  color: var(--b50); line-height: 1.75; max-width: 560px;
+}
+.slead-white { color: rgba(255,255,255,.45); }
+
+/* ─── FEATURES ─── */
+.features-section { background: var(--white); }
+.feat-header {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: end; margin-bottom: 56px;
+}
+.feat-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--b08);
+  border: 1px solid var(--b08);
+  border-radius: var(--rlg); overflow: hidden;
+}
+.fc {
+  background: var(--white); padding: 36px 30px;
+  position: relative; overflow: hidden;
+  transition: background .2s;
+}
+.fc:hover { background: var(--cream); }
+.fc-ghost {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 80px; font-weight: 900;
+  color: var(--b04); line-height: 1;
+  letter-spacing: -3px;
+  position: absolute; top: 10px; right: 16px;
+  pointer-events: none; user-select: none;
+}
+.fc-tag {
+  display: inline-block; margin-bottom: 16px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--red); background: var(--red-light);
+  padding: 4px 12px; border-radius: 20px;
+}
+.fc-title {
+  font-size: 20px; font-weight: 800;
+  color: var(--black); margin-bottom: 10px;
+  letter-spacing: -.3px;
+}
+.fc-desc {
+  font-size: 14px; font-weight: 300;
+  color: var(--b50); line-height: 1.7;
+}
+.fc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+.fc-chip {
+  font-size: 11px; font-weight: 600;
+  color: var(--b50); border: 1px solid var(--b20);
+  border-radius: 20px; padding: 3px 10px;
+}
+
+/* ─── APP MOCKUP ─── */
+.mockup-section { background: var(--black); }
+.mockup-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: 0.9fr 1.1fr;
+  gap: 80px; align-items: center;
+}
+.mockup-eyebrow { color: var(--red) !important; }
+.mockup-eyebrow::before { background: var(--red) !important; }
+.mock-list { list-style: none; display: flex; flex-direction: column; gap: 0; margin-top: 32px; }
+.mock-list li {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  font-size: 15px; font-weight: 400;
+  color: rgba(255,255,255,.65);
+}
+.mock-list li:last-child { border-bottom: none; }
+.li-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 900;
+  color: var(--red); letter-spacing: 1px;
+  flex-shrink: 0; padding-top: 3px; min-width: 26px;
+}
+
+/* App frame */
+.app-frame {
+  background: #141414;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,.6);
+}
+.app-topbar {
+  background: #0D0D0D;
+  padding: 13px 18px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.app-dots { display: flex; gap: 6px; }
+.app-dots span { width: 9px; height: 9px; border-radius: 50%; }
+.app-title-bar {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,.2);
+}
+.app-date { margin-left: auto; font-size: 10px; color: rgba(255,255,255,.18); }
+.app-body { padding: 18px; }
+.app-sec-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: rgba(255,255,255,.22);
+  margin-bottom: 10px;
+}
+.vehs { display: flex; flex-direction: column; gap: 5px; }
+.veh {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 11px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.05);
+  border-radius: 7px;
+}
+.veh-name { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); }
+.veh-plate { font-size: 9px; color: rgba(255,255,255,.22); margin-top: 1px; }
+.veh-km { font-size: 9px; color: rgba(255,255,255,.15); margin-top: 1px; }
+.veh-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: .5px;
+  padding: 3px 8px; border-radius: 20px;
+}
+.veh-badge.free { background: rgba(171,35,70,.18); color: var(--red); }
+.veh-badge.taken { background: rgba(255,255,255,.06); color: rgba(255,255,255,.25); }
+.veh-badge.maintenance { background: rgba(255,189,46,.15); color: #FFBD2E; }
+
+/* Fleet summary cards in mockup */
+.fleet-summary {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 7px; margin-bottom: 18px;
+}
+.fleet-stat {
+  border-radius: 8px; padding: 14px 12px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06);
+  text-align: center;
+}
+.fleet-stat-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 900;
+  color: rgba(255,255,255,.8); line-height: 1;
+}
+.fleet-stat-num.highlight { color: var(--red); }
+.fleet-stat-lbl {
+  font-size: 8px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: rgba(255,255,255,.22);
+  margin-top: 4px;
+}
+
+/* ─── COMPARATIF ─── */
+.comp-section { background: var(--cream); }
+.comp-intro {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: end; margin-bottom: 52px;
+}
+.comp-table-wrap {
+  border-radius: var(--rlg);
+  overflow: hidden;
+  border: 1px solid var(--b08);
+  overflow-x: auto;
+}
+.comp-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 14px; min-width: 620px;
+}
+.comp-table thead tr th {
+  padding: 18px 20px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px; font-weight: 800;
+  letter-spacing: .3px;
+  text-align: center;
+  vertical-align: middle;
+}
+.th-feat {
+  background: var(--navy);
+  color: var(--white);
+  text-align: left !important;
+  width: 52%;
+  font-size: 15px;
+}
+.th-sans {
+  background: #E4E4EF;
+  color: #5A5870;
+  width: 24%;
+}
+.th-er {
+  background: var(--red);
+  color: var(--white);
+  width: 24%;
+}
+.comp-table tbody tr { border-bottom: 1px solid var(--b08); }
+.comp-table tbody tr:last-child { border-bottom: none; }
+.comp-table tbody tr:nth-child(odd) td { background: var(--white); }
+.comp-table tbody tr:nth-child(even) td { background: #FAFAFA; }
+.comp-table tbody tr:hover td { background: var(--navy-light); transition: background .15s; }
+.td-feat {
+  padding: 13px 20px;
+  font-size: 13px; font-weight: 400;
+  color: var(--black); line-height: 1.5;
+  border-right: 1px solid var(--b08);
+}
+.td-feat strong { font-weight: 700; color: var(--navy); }
+.td-sans, .td-er {
+  padding: 13px 16px;
+  text-align: center; vertical-align: middle;
+  font-size: 12px; font-weight: 500;
+  border-right: 1px solid var(--b08);
+  line-height: 1.4;
+}
+.td-er:last-child { border-right: none; }
+.ico-check {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--red); color: var(--white);
+  font-size: 11px; font-weight: 900;
+  margin: 0 auto;
+}
+.ico-cross {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #E4E4EF; color: #9996B0;
+  font-size: 13px; font-weight: 700;
+  margin: 0 auto;
+}
+.txt-er {
+  font-size: 11px; font-weight: 700;
+  color: var(--red-dark); line-height: 1.3;
+}
+.txt-sans {
+  font-size: 11px; font-weight: 400;
+  color: #9996B0; font-style: italic; line-height: 1.3;
+}
+.comp-cta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 24px; padding: 20px 28px;
+  background: var(--navy);
+  border-radius: var(--rlg);
+  flex-wrap: wrap; gap: 16px;
+}
+.comp-cta p {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: -.3px;
+  color: var(--white);
+}
+.comp-cta p span { color: #AB2346; }
+.comp-cta a {
+  background: var(--red); color: var(--white);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 12px 28px; border-radius: var(--r);
+  text-decoration: none; white-space: nowrap;
+  transition: background .2s;
+}
+.comp-cta a:hover { background: var(--red-dark); }
+
+/* ─── DÉPLOIEMENT ─── */
+.deploy-section { background: var(--cream); }
+.deploy-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-top: 56px;
+}
+.deploy-card {
+  border-radius: var(--rlg); padding: 40px;
+  border: 2px solid transparent;
+  background: var(--white);
+  transition: border-color .2s;
+}
+.deploy-card.featured { border-color: var(--red); }
+.deploy-card:not(.featured):hover { border-color: var(--b20); }
+.d-pill {
+  display: inline-block;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 20px; margin-bottom: 18px;
+}
+.d-pill.saas { background: var(--b08); color: var(--black); }
+.d-pill.onprem { background: var(--red); color: var(--white); }
+.d-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 30px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: -.5px;
+  color: var(--black); margin-bottom: 10px;
+}
+.d-desc {
+  font-size: 14px; font-weight: 300; color: var(--b50);
+  line-height: 1.7; margin-bottom: 22px;
+}
+.d-feats { list-style: none; }
+.d-feats li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--b08);
+  font-size: 14px; font-weight: 500; color: var(--black);
+}
+.d-feats li:last-child { border-bottom: none; }
+.d-feats li::before {
+  content:''; width:5px; height:5px;
+  border-radius:50%; background:var(--red); flex-shrink:0;
+}
+
+/* ─── TESTIMONIALS ─── */
+.testi-section { background: var(--white); }
+.testi-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 20px; margin-top: 56px;
+}
+.testi-card {
+  border: 1px solid var(--b08); border-radius: var(--rlg);
+  padding: 32px; position: relative;
+}
+.testi-q {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 52px; font-weight: 900;
+  color: var(--red); opacity: .15;
+  line-height: 1; position: absolute; top: 18px; right: 22px;
+}
+.testi-txt {
+  font-size: 14px; font-weight: 300; font-style: italic;
+  color: var(--b80); line-height: 1.75; margin-bottom: 22px;
+}
+.testi-author { display: flex; align-items: center; gap: 12px; }
+.testi-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 900; color: var(--white);
+  flex-shrink: 0;
+}
+.testi-name { font-size: 13px; font-weight: 700; color: var(--black); }
+.testi-role { font-size: 12px; font-weight: 300; color: var(--b50); }
+
+/* ─── CTA FINAL ─── */
+.cta-section {
+  background: var(--black);
+  padding: 120px 6%; text-align: center;
+  position: relative; overflow: hidden;
+}
+.cta-bg-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 300px; font-weight: 900;
+  color: rgba(255,255,255,.025);
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  letter-spacing: -12px; white-space: nowrap;
+  pointer-events: none; user-select: none;
+}
+.cta-inner { position: relative; z-index: 2; }
+.cta-section h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(44px, 6vw, 78px);
+  font-weight: 900; text-transform: uppercase;
+  letter-spacing: -2px; line-height: .95;
+  color: var(--white); margin-bottom: 20px;
+}
+.cta-section h2 .accent { color: var(--red); }
+.cta-section p {
+  font-size: 17px; font-weight: 300;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 44px; line-height: 1.7;
+}
+.cta-btn {
+  display: inline-block;
+  background: var(--red); color: var(--white);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 16px 52px; border-radius: var(--r);
+  text-decoration: none;
+  transition: background .2s, transform .15s;
+}
+.cta-btn:hover { background: var(--red-dark); transform: translateY(-2px); }
+.cta-trust {
+  margin-top: 18px; font-size: 12px; font-weight: 400;
+  color: rgba(255,255,255,.18); letter-spacing: 1px;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--black);
+  border-top: 1px solid rgba(255,255,255,.06);
+  padding: 22px 6%;
+}
+.footer-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-logo {
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px; font-weight: 300;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: rgba(255,255,255,.25); text-decoration: none;
+}
+.footer-logo strong { font-weight: 900; }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a {
+  font-size: 12px; font-weight: 400;
+  color: rgba(255,255,255,.18); text-decoration: none;
+  transition: color .2s;
+}
+.footer-links a:hover { color: rgba(255,255,255,.5); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 960px) {
+  .hero-inner, .mockup-inner, .deploy-grid, .feat-header, .comp-intro { grid-template-columns: 1fr; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .pain-grid { grid-template-columns: 1fr; }
+  .form-box { position: static; }
+  .fleet-summary { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#" class="nav-logo">EASY<strong>REQUEST</strong></a>
+  <div class="nav-right">
+    <a href="#fonctionnalites" class="nav-link">Fonctionnalités</a>
+    <a href="#comparatif" class="nav-link">Comparatif</a>
+    <a href="#deploiement" class="nav-link">Déploiement</a>
+    <a href="#formulaire" class="nav-cta">Demander une démo</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="haut">
+  <div class="hero-inner">
+
+    <div>
+      <div class="eyebrow">Logiciel de gestion de parc automobile</div>
+      <h1>Maîtrisez votre<br><span class="accent">flotte automobile</span><br>de A à Z.</h1>
+      <p class="hero-sub">Réservation de véhicules, armoire à clés connectée, carnet de bord électronique, autopartage : centralisez toute la gestion de votre parc auto dans un seul outil. Fini Excel et les clés perdues.</p>
+      <ul class="bullets">
+        <li>Réservation par critères : localisation, passagers, kilométrage</li>
+        <li>Armoire à clés connectée — récupération automatique 24h/24</li>
+        <li>Carnet de bord électronique pré-rempli via l'appli</li>
+        <li>Autopartage & covoiturage intégrés</li>
+        <li>Application smartphone Android / iOS</li>
+        <li>Géolocalisation des véhicules en temps réel</li>
+      </ul>
+      <div class="kpis">
+        <div>
+          <div class="kpi-num">500<sup>+</sup></div>
+          <div class="kpi-lbl">Organisations équipées</div>
+        </div>
+        <div class="kpi-sep"></div>
+        <div>
+          <div class="kpi-num">-30<sup>%</sup></div>
+          <div class="kpi-lbl">De coûts de flotte en moyenne</div>
+        </div>
+        <div class="kpi-sep"></div>
+        <div>
+          <div class="kpi-num">98<sup>%</sup></div>
+          <div class="kpi-lbl">Taux de satisfaction</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE -->
+    <div class="form-box" id="formulaire">
+      <div class="form-h">Demander une démo gratuite</div>
+      <div class="form-sub-label">Réponse sous 24h · Démo personnalisée 30 min</div>
+
+      <div class="frow">
+        <div class="fg"><label>Prénom</label><input type="text" placeholder="Jean"></div>
+        <div class="fg"><label>Nom</label><input type="text" placeholder="Martin"></div>
+      </div>
+      <div class="frow full">
+        <div class="fg"><label>Email professionnel</label><input type="email" placeholder="jean.martin@entreprise.fr"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Organisation</label><input type="text" placeholder="Votre structure"></div>
+        <div class="fg">
+          <label>Taille de flotte</label>
+          <select>
+            <option value="" disabled selected>Choisir…</option>
+            <option>Moins de 20 véhicules</option>
+            <option>20 à 50 véhicules</option>
+            <option>50 à 150 véhicules</option>
+            <option>150 à 500 véhicules</option>
+            <option>Plus de 500 véhicules</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow full">
+        <div class="fg">
+          <label>Votre besoin principal</label>
+          <select>
+            <option value="" disabled selected>Sélectionner…</option>
+            <option>Réservation de véhicules &amp; armoire à clés</option>
+            <option>Carnet de bord électronique</option>
+            <option>Autopartage &amp; covoiturage</option>
+            <option>Suivi des coûts / TCO / carburant</option>
+            <option>Géolocalisation &amp; suivi kilométrique</option>
+            <option>Solution complète de gestion de parc</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-submit">Voir la démo parc automobile →</button>
+      <div class="form-legal">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x=".75" y="4.25" width="10.5" height="7" rx="1.5" stroke="currentColor" stroke-width="1"/><path d="M3.5 4.25V3a2.5 2.5 0 015 0v1.25" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        Données sécurisées — Aucune carte bancaire requise
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── LOGOS ── -->
+<div class="logos-strip">
+  <div class="logos-inner">
+    <span class="logos-lbl">Ils gèrent leur flotte avec EasyRequest</span>
+    <div class="logos-items">
+      <div class="logo-item" title="Ville de Lyon">
+        <img src="https://upload.wikimedia.org/wikipedia/fr/thumb/d/d6/Logo_ville_lyon.svg/400px-Logo_ville_lyon.svg.png" alt="Ville de Lyon" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Ville de Lyon</span>'">
+      </div>
+      <div class="logo-item" title="CHU Grenoble Alpes">
+        <img src="https://www.chu-grenoble.fr/sites/default/files/styles/large/public/2021-10/logo_chugrenoble.png" alt="CHU Grenoble Alpes" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>CHU Grenoble</span>'">
+      </div>
+      <div class="logo-item" title="Nexity">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Nexity_logo.svg/400px-Nexity_logo.svg.png" alt="Nexity" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Nexity</span>'">
+      </div>
+      <div class="logo-item" title="Université Paris-Saclay">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Logo_Universit%C3%A9_Paris-Saclay.svg/400px-Logo_Universit%C3%A9_Paris-Saclay.svg.png" alt="Université Paris-Saclay" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Univ. Paris-Saclay</span>'">
+      </div>
+      <div class="logo-item" title="Région Auvergne-Rhône-Alpes">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Logo_r%C3%A9gion_auvergne-rh%C3%B4ne-alpes.svg/400px-Logo_r%C3%A9gion_auvergne-rh%C3%B4ne-alpes.svg.png" alt="Région Auvergne-Rhône-Alpes" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Région AuRA</span>'">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAIN POINTS (nouvelle section) ── -->
+<section class="pain-section">
+  <div class="pain-inner">
+    <div class="pain-header">
+      <h2>Vous gérez encore votre flotte <span class="accent">sur Excel ?</span></h2>
+      <p>Voici ce que vivent au quotidien les gestionnaires de parc sans outil dédié — et comment EasyRequest résout chaque problème.</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 3" stroke="#AB2346" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="#AB2346" stroke-width="2"/></svg>
+        </div>
+        <div class="pain-title">Clés introuvables &amp; conflits</div>
+        <div class="pain-before">Avant : 2 collaborateurs réservent le même véhicule par email, les clés sont introuvables ou dans la poche de quelqu'un.</div>
+        <div class="pain-after">Avec EasyRequest : armoire à clés connectée avec récupération automatique. Réservation en temps réel, doublons impossibles.</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="#AB2346" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="#AB2346" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="pain-title">Carnets de bord jamais remplis</div>
+        <div class="pain-before">Avant : les carnets papier sont perdus ou incomplets. Impossible de savoir qui a conduit quoi, ni le kilométrage réel.</div>
+        <div class="pain-after">Avec EasyRequest : carnet de bord électronique pré-rempli automatiquement. Notification de rappel avant retour, données standardisées.</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#AB2346" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13" stroke="#AB2346" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#AB2346"/></svg>
+        </div>
+        <div class="pain-title">Flotte sous-utilisée &amp; surcoûts</div>
+        <div class="pain-before">Avant : certains véhicules restent au parking pendant que d'autres sont sur-sollicités. Pas de visibilité sur le taux d'utilisation réel.</div>
+        <div class="pain-after">Avec EasyRequest : statistiques d'utilisation par véhicule et par utilisateur. Optimisez la rotation et réduisez votre flotte.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ARGUMENTS CLÉS (rouge) ── -->
+<section class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="8" y="4" width="16" height="24" rx="2" stroke="white" stroke-width="1.8"/><circle cx="16" cy="22" r="2" stroke="white" stroke-width="1.5"/><path d="M13 9h6M13 13h6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="stat-n-txt">Appli smartphone Android &amp; iOS</div>
+      <div class="stat-l">Réservation, carnet de bord et remontée d'incidents depuis le terrain</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="4" y="10" width="24" height="16" rx="3" stroke="white" stroke-width="1.8"/><path d="M10 10V8a6 6 0 0112 0v2" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="18" r="2" fill="white"/></svg>
+      </div>
+      <div class="stat-n-txt">Armoire à clés connectée</div>
+      <div class="stat-l">Récupération automatique des clés, cartes essence et cartes grises 24h/24</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M14 4H8a2 2 0 00-2 2v20a2 2 0 002 2h16a2 2 0 002-2V12L18 4h-4z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 4v8h8" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 18h8M12 22h5" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="stat-n-txt">Carnet de bord électronique</div>
+      <div class="stat-l">Données pré-remplies, conforme fiscalement, signalement d'incidents en 1 clic</div>
+    </div>
+    <div class="stat-card" style="border-right:none;">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="14" r="10" stroke="white" stroke-width="1.8"/><path d="M16 8v6l4 2" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 26l2-4M22 26l-2-4" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <div class="stat-n-txt">Géolocalisation temps réel</div>
+      <div class="stat-l">Suivi des trajets, kilométrage GPS et optimisation de la rotation</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="sec features-section" id="fonctionnalites">
+  <div class="sec-inner">
+    <div class="feat-header">
+      <div>
+        <div class="eyebrow">Le module parc automobile</div>
+        <h2 class="sh">Tout pour gérer votre flotte,<br><span class="accent">dans un seul outil.</span></h2>
+      </div>
+      <p class="slead">Réservation, armoire à clés, carnet de bord, autopartage, géolocalisation, statistiques : EasyRequest couvre l'ensemble du cycle de vie de vos véhicules. Plus besoin de jongler entre Excel, emails et carnets papier.</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="fc">
+        <span class="fc-ghost">01</span>
+        <span class="fc-tag">Réservation</span>
+        <div class="fc-title">Réservation par critères</div>
+        <div class="fc-desc">Recherche par localisation, nombre de passagers, kilométrage prévu. Workflow d'approbation configurable par gestionnaire. Historique complet des réservations et confirmation email/SMS.</div>
+        <div class="fc-chips"><span class="fc-chip">Self-service</span><span class="fc-chip">Workflow</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">02</span>
+        <span class="fc-tag">Armoire à clés</span>
+        <div class="fc-title">Boîte à clés connectée</div>
+        <div class="fc-desc">Récupération automatique des clés, cartes essence et cartes grises depuis une armoire connectée. Alertes retour tardif, gestion multi-armoires. Plus aucune clé perdue.</div>
+        <div class="fc-chips"><span class="fc-chip">Sécurité</span><span class="fc-chip">Autonomie 24/7</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">03</span>
+        <span class="fc-tag">Carnet de bord</span>
+        <div class="fc-title">Carnet de bord électronique</div>
+        <div class="fc-desc">Données de réservation pré-remplies automatiquement. Formulaire standardisé via l'appli : dates, adresses, km. Conforme à la réglementation fiscale des véhicules de fonction. Signalement d'incidents en 1 clic.</div>
+        <div class="fc-chips"><span class="fc-chip">Conformité fiscale</span><span class="fc-chip">Traçabilité</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">04</span>
+        <span class="fc-tag">Autopartage</span>
+        <div class="fc-title">Autopartage &amp; covoiturage</div>
+        <div class="fc-desc">Module d'autopartage avec espace conducteur et espace gestionnaire. Covoiturage intégré avec suivi de l'utilisation. Réduisez votre flotte et votre empreinte carbone.</div>
+        <div class="fc-chips"><span class="fc-chip">RSE</span><span class="fc-chip">Économies</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">05</span>
+        <span class="fc-tag">Application mobile</span>
+        <div class="fc-title">Appli smartphone Android &amp; iOS</div>
+        <div class="fc-desc">Réservation à distance, modification en temps réel, consultation du planning, remplissage du carnet de bord et remontée d'incidents — le tout depuis le terrain.</div>
+        <div class="fc-chips"><span class="fc-chip">Terrain</span><span class="fc-chip">Mobilité</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">06</span>
+        <span class="fc-tag">Pilotage &amp; stats</span>
+        <div class="fc-title">Statistiques &amp; géolocalisation</div>
+        <div class="fc-desc">Kilométrage par période, taux d'utilisation par véhicule, km moyen par trajet, fréquence des défauts. Géolocalisation GPS en temps réel. Exports PDF/Excel pour vos reportings.</div>
+        <div class="fc-chips"><span class="fc-chip">Direction</span><span class="fc-chip">Optimisation</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMPARATIF ── -->
+<section class="sec comp-section" id="comparatif">
+  <div class="sec-inner">
+
+    <div class="comp-intro">
+      <div>
+        <div class="eyebrow">Pourquoi EasyRequest</div>
+        <h2 class="sh">Excel vs logiciel dédié :<br><span class="accent">la différence est claire.</span></h2>
+      </div>
+      <p class="slead">Gérer sa flotte sur Excel ou par email, c'est multiplier les erreurs, les oublis et les surcoûts. Voici concrètement ce que change EasyRequest.</p>
+    </div>
+
+    <div class="comp-table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th class="th-feat">Gestion de parc automobile</th>
+            <th class="th-sans">Excel / Email</th>
+            <th class="th-er">EasyRequest</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-feat"><strong>Réservation de véhicules</strong> par critères (localisation, passagers, km)</td>
+            <td class="td-sans"><span class="txt-sans">Par email ou tableau partagé — conflits fréquents</span></td>
+            <td class="td-er"><span class="txt-er">Recherche multicritères, workflow d'approbation, confirmation instantanée</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Armoire à clés connectée</strong> (clés, cartes essence, cartes grises)</td>
+            <td class="td-sans"><span class="txt-sans">Clés dans un tiroir ou chez le gestionnaire</span></td>
+            <td class="td-er"><span class="txt-er">Récupération automatique 24h/24, alertes retour tardif, multi-armoires</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Carnet de bord électronique</strong> (dates, adresses, km, incidents)</td>
+            <td class="td-sans"><span class="txt-sans">Carnet papier souvent perdu ou incomplet</span></td>
+            <td class="td-er"><span class="txt-er">Pré-rempli automatiquement, conforme fiscalement, données standardisées</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Autopartage &amp; covoiturage</strong> intégrés</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Application smartphone</strong> Android &amp; iOS (réservation, incidents, carnet)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Géolocalisation</strong> des véhicules et suivi des trajets GPS</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Gestion opérationnelle</strong> (révisions, accidents, réparations, indisponibilités)</td>
+            <td class="td-sans"><span class="txt-sans">Suivi informel par le gestionnaire</span></td>
+            <td class="td-er"><span class="txt-er">Fiche véhicule complète avec historique, alertes automatiques</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Règles d'attribution</strong> (par kilométrage, motorisation, type de trajet)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Statistiques avancées</strong> (km par période, taux d'utilisation, km/utilisateur, défauts)</td>
+            <td class="td-sans"><span class="txt-sans">Tableaux croisés dynamiques manuels</span></td>
+            <td class="td-er"><span class="txt-er">Tableaux de bord automatiques, exports PDF/Excel</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Gestion des droits</strong> (qui peut réserver quel type de véhicule)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Notifications automatiques</strong> (confirmation, rappel, retour, incidents)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Conformité RGPD</strong> et traçabilité des données conducteur</td>
+            <td class="td-sans"><span class="txt-sans">Non garanti</span></td>
+            <td class="td-er"><span class="txt-er">Conforme RGPD · DPA disponible · Hébergement France</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Expert dédié</strong> pendant la mise en place et après déploiement</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="comp-cta">
+      <p>13 raisons de passer à <span>EasyRequest</span> pour votre flotte.</p>
+      <a href="#formulaire">Demander une démo gratuite →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── MOCKUP ── -->
+<section class="sec mockup-section">
+  <div class="mockup-inner">
+    <div>
+      <div class="eyebrow mockup-eyebrow">Interface</div>
+      <h2 class="sh sh-white">Votre flotte<br>en un coup d'œil.<br><span class="accent">Partout.</span></h2>
+      <p class="slead slead-white">Espace conducteur sur smartphone + espace gestionnaire sur desktop. Deux interfaces pensées pour chaque usage, sans formation spécifique.</p>
+      <ul class="mock-list">
+        <li><span class="li-num">→</span>Recherche de véhicule par localisation, passagers, km</li>
+        <li><span class="li-num">→</span>Armoire à clés : récupération automatique 24h/24</li>
+        <li><span class="li-num">→</span>Carnet de bord électronique pré-rempli via l'appli</li>
+        <li><span class="li-num">→</span>Géolocalisation et suivi des trajets GPS</li>
+        <li><span class="li-num">→</span>Signalement d'incidents en 1 clic depuis le terrain</li>
+        <li><span class="li-num">→</span>Statistiques : km/véhicule, taux d'utilisation, défauts</li>
+      </ul>
+    </div>
+
+    <div class="app-frame">
+      <div class="app-topbar">
+        <div class="app-dots">
+          <span style="background:#ff5f57;"></span>
+          <span style="background:#ffbd2e;"></span>
+          <span style="background:#28ca41;"></span>
+        </div>
+        <span class="app-title-bar">EASYREQUEST · GESTION DE PARC</span>
+        <span class="app-date">Lun. 13 Avril 2026</span>
+      </div>
+      <div class="app-body">
+        <div class="app-sec-label">Vue d'ensemble — Flotte automobile</div>
+        <div class="fleet-summary">
+          <div class="fleet-stat">
+            <div class="fleet-stat-num">24</div>
+            <div class="fleet-stat-lbl">Véhicules</div>
+          </div>
+          <div class="fleet-stat">
+            <div class="fleet-stat-num highlight">18</div>
+            <div class="fleet-stat-lbl">Disponibles</div>
+          </div>
+          <div class="fleet-stat">
+            <div class="fleet-stat-num">92%</div>
+            <div class="fleet-stat-lbl">Taux utilisation</div>
+          </div>
+        </div>
+        <div class="app-sec-label">Véhicules de service</div>
+        <div class="vehs">
+          <div class="veh">
+            <div>
+              <div class="veh-name">Peugeot 308 SW</div>
+              <div class="veh-plate">AB-123-CD · 45 320 km · Armoire A - Clé 7</div>
+            </div>
+            <span class="veh-badge free">Disponible</span>
+          </div>
+          <div class="veh">
+            <div>
+              <div class="veh-name">Renault Zoé E-Tech</div>
+              <div class="veh-plate">EF-456-GH · 28 150 km · Carnet OK</div>
+            </div>
+            <span class="veh-badge taken">En mission — Retour 17h30</span>
+          </div>
+          <div class="veh">
+            <div>
+              <div class="veh-name">Citroën ë-Berlingo</div>
+              <div class="veh-plate">IJ-789-KL · 62 800 km · Incident signalé</div>
+            </div>
+            <span class="veh-badge maintenance">CT dans 12 jours</span>
+          </div>
+          <div class="veh">
+            <div>
+              <div class="veh-name">Peugeot e-208</div>
+              <div class="veh-plate">MN-012-OP · 15 430 km · Armoire B - Clé 3</div>
+            </div>
+            <span class="veh-badge free">Disponible</span>
+          </div>
+          <div class="veh">
+            <div>
+              <div class="veh-name">Dacia Jogger — Covoiturage</div>
+              <div class="veh-plate">QR-345-ST · 38 900 km · 2/4 places restantes</div>
+            </div>
+            <span class="veh-badge taken">Réservé demain 8h-18h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DÉPLOIEMENT ── -->
+<section class="sec deploy-section" id="deploiement">
+  <div class="sec-inner">
+    <div class="eyebrow">Déploiement</div>
+    <h2 class="sh">Votre infrastructure,<br><span class="accent">vos règles.</span></h2>
+    <p class="slead">EasyRequest est la seule solution de gestion de parc automobile proposant le choix entre SaaS et installation locale. Un expert dédié vous accompagne pendant la mise en place et après déploiement.</p>
+    <div class="deploy-grid">
+      <div class="deploy-card">
+        <span class="d-pill saas">SaaS Cloud</span>
+        <div class="d-title">Démarrez en 48h</div>
+        <div class="d-desc">Hébergé sur nos serveurs français, sans infrastructure à gérer. Idéal pour les PME et ETI qui veulent digitaliser rapidement la gestion de leur flotte.</div>
+        <ul class="d-feats">
+          <li>Mise en service immédiate</li>
+          <li>Import de votre parc existant (Excel/CSV)</li>
+          <li>Mises à jour automatiques incluses</li>
+          <li>Serveurs OVH France — RGPD</li>
+          <li>Support dédié 5j/7</li>
+        </ul>
+      </div>
+      <div class="deploy-card featured">
+        <span class="d-pill onprem">On Premise</span>
+        <div class="d-title">Maîtrise totale</div>
+        <div class="d-desc">Installation sur vos serveurs, dans votre datacenter ou cloud privé. Requis pour les organismes publics et entreprises à données sensibles.</div>
+        <ul class="d-feats">
+          <li>Données sur votre propre infrastructure</li>
+          <li>Isolation réseau complète</li>
+          <li>Intégration LDAP / Active Directory native</li>
+          <li>Conformité HDS / NIS2 possible</li>
+          <li>Accompagnement technique dédié</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="sec testi-section">
+  <div class="sec-inner">
+    <div class="eyebrow">Témoignages</div>
+    <h2 class="sh">Ce que disent les<br><span class="accent">gestionnaires de parc.</span></h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <span class="testi-q">"</span>
+        <p class="testi-txt">L'armoire à clés connectée a tout changé. Avant, le gestionnaire passait 45 min par jour à distribuer et récupérer les clés. Maintenant les collaborateurs se servent en autonomie 24h/24. Et le carnet de bord électronique a éliminé les carnets papier perdus.</p>
+        <div class="testi-author">
+          <div class="testi-av">FR</div>
+          <div>
+            <div class="testi-name">François Renaud</div>
+            <div class="testi-role">Responsable parc automobile — Métropole de Lyon</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <span class="testi-q">"</span>
+        <p class="testi-txt">Grâce aux statistiques d'utilisation, on a découvert que 30% de notre flotte était sous-utilisée. On a mis en place l'autopartage via EasyRequest et réduit notre parc de 8 véhicules. Le module covoiturage a été un bonus inattendu pour notre démarche RSE.</p>
+        <div class="testi-author">
+          <div class="testi-av">CL</div>
+          <div>
+            <div class="testi-name">Caroline Lemaire</div>
+            <div class="testi-role">Directrice Administrative — ETI industrielle, Toulouse</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <span class="testi-q">"</span>
+        <p class="testi-txt">L'appli smartphone a été adoptée en une semaine par les 80 conducteurs. Réservation depuis le terrain, carnet de bord pré-rempli, signalement d'incident en 1 clic. Et la géolocalisation nous a permis d'optimiser les tournées et de diviser par 2 les retards de retour.</p>
+        <div class="testi-author">
+          <div class="testi-av">AD</div>
+          <div>
+            <div class="testi-name">Antoine Duval</div>
+            <div class="testi-role">Gestionnaire de flotte — Groupe hospitalier, Bordeaux</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA FINAL ── -->
+<section class="cta-section">
+  <div class="cta-bg-text">FLOTTE AUTO</div>
+  <div class="cta-inner">
+    <div class="eyebrow" style="justify-content:center; color:var(--red);">Sans engagement · Réponse sous 24h</div>
+    <h2>Prêt à reprendre le contrôle<br>de votre <span class="accent">parc automobile ?</span></h2>
+    <p>Rejoignez 500+ organisations françaises qui ont digitalisé leur flotte.<br>Démo gratuite, personnalisée, en 30 minutes.</p>
+    <a href="#formulaire" class="cta-btn">Demander ma démo parc auto →</a>
+    <div class="cta-trust">Sans carte bancaire · Démo personnalisée · Données hébergées en France</div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="footer-logo">EASY<strong>REQUEST</strong></a>
+    <div class="footer-links">
+      <a href="#">Mentions légales</a>
+      <a href="#">Politique RGPD</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

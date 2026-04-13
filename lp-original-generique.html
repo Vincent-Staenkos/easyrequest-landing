@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyRequest — Logiciel de réservation de salles, bureaux et véhicules</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:        #AB2346;
+  --red-dark:   #8C1A37;
+  --red-light:  #F9EEF2;
+  --black:      #0D0D0D;
+  --white:      #FFFFFF;
+  --cream:      #F8F9FA;
+  --navy:       #3D3270;
+  --navy-light: #EEEDF6;
+  --b80: rgba(13,13,13,0.80);
+  --b50: rgba(13,13,13,0.50);
+  --b20: rgba(13,13,13,0.20);
+  --b08: rgba(13,13,13,0.08);
+  --b04: rgba(13,13,13,0.04);
+  --r:    6px;
+  --rlg: 12px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Barlow', sans-serif;
+  color: var(--black);
+  background: var(--white);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid var(--b08);
+  height: 68px;
+  display: flex; align-items: center;
+  padding: 0 6%;
+}
+.nav-logo {
+  font-family: 'Barlow', sans-serif;
+  font-size: 20px; font-weight: 300;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--black); text-decoration: none;
+}
+.nav-logo strong { font-weight: 900; }
+.nav-right { display: flex; align-items: center; gap: 32px; margin-left: auto; }
+.nav-link {
+  font-size: 14px; font-weight: 500; color: var(--b50);
+  text-decoration: none; transition: color .2s;
+}
+.nav-link:hover { color: var(--black); }
+.nav-cta {
+  background: var(--red); color: var(--white);
+  font-size: 14px; font-weight: 700;
+  letter-spacing: .5px; padding: 10px 22px;
+  border-radius: var(--r); text-decoration: none;
+  transition: background .2s;
+}
+.nav-cta:hover { background: var(--red-dark); }
+
+/* ─── HERO ─── */
+.hero {
+  padding: 130px 6% 80px;
+  background: var(--white);
+}
+.hero-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: 1.1fr 0.9fr;
+  gap: 80px; align-items: start;
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--red); margin-bottom: 24px;
+}
+.eyebrow::before { content:''; width:22px; height:2px; background:var(--red); }
+h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(52px, 6vw, 82px);
+  font-weight: 900; text-transform: uppercase;
+  letter-spacing: -1px; line-height: .95;
+  color: var(--black); margin-bottom: 26px;
+}
+h1 .accent { color: var(--red); }
+.hero-sub {
+  font-size: 17px; font-weight: 300;
+  color: var(--b50); line-height: 1.75;
+  max-width: 520px; margin-bottom: 36px;
+}
+.bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 44px; }
+.bullets li {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 15px; font-weight: 500; color: var(--black);
+}
+.bullets li::before {
+  content:''; width:6px; height:6px;
+  background: var(--red); border-radius: 50%; flex-shrink: 0;
+}
+.kpis {
+  display: flex; align-items: center; gap: 28px;
+  padding-top: 32px; border-top: 1px solid var(--b08);
+}
+.kpi-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 30px; font-weight: 900;
+  color: var(--black); letter-spacing: -1px; line-height: 1;
+}
+.kpi-num sup { font-size: 18px; color: var(--red); }
+.kpi-lbl { font-size: 12px; font-weight: 400; color: var(--b50); margin-top: 2px; }
+.kpi-sep { width:1px; height:36px; background: var(--b08); }
+
+/* ─── FORM ─── */
+.form-box {
+  background: var(--cream);
+  border-radius: var(--rlg);
+  padding: 36px 32px;
+  border: 1px solid var(--b08);
+  position: sticky; top: 84px;
+}
+.form-h {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 26px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: -.5px;
+  color: var(--black); margin-bottom: 4px;
+}
+.form-sub-label {
+  font-size: 12px; font-weight: 400; color: var(--b50);
+  display: flex; align-items: center; gap: 6px; margin-bottom: 22px;
+}
+.form-sub-label::before { content:''; width:6px; height:6px; background:#22C55E; border-radius:50%; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.frow.full { grid-template-columns: 1fr; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--b50);
+}
+.fg input, .fg select {
+  background: var(--white);
+  border: 1px solid var(--b20);
+  border-radius: var(--r);
+  padding: 11px 14px;
+  font-size: 14px; font-family: 'Barlow', sans-serif;
+  font-weight: 400; color: var(--black);
+  outline: none; transition: border-color .2s;
+  -webkit-appearance: none; appearance: none;
+}
+.fg input::placeholder { color: var(--b20); }
+.fg input:focus, .fg select:focus { border-color: var(--red); }
+.fg select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230D0D0D' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 36px;
+}
+.btn-submit {
+  width: 100%; margin-top: 8px;
+  background: var(--red); color: var(--white);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1px;
+  border: none; cursor: pointer; padding: 14px;
+  border-radius: var(--r); transition: background .2s, transform .15s;
+}
+.btn-submit:hover { background: var(--red-dark); transform: translateY(-1px); }
+.form-legal {
+  margin-top: 12px; font-size: 11px; font-weight: 400;
+  color: var(--b20); text-align: center;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+
+/* ─── LOGOS STRIP ─── */
+.logos-strip { background: var(--black); padding: 28px 6%; }
+.logos-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+}
+.logos-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: rgba(255,255,255,.4);
+  flex-shrink: 0; white-space: nowrap;
+}
+.logos-items {
+  display: flex; align-items: center;
+  gap: 40px; flex-wrap: wrap; flex: 1;
+}
+.logo-item {
+  display: flex; align-items: center; justify-content: center;
+  height: 36px; opacity: .55;
+  filter: brightness(0) invert(1);
+  transition: opacity .2s;
+}
+.logo-item:hover { opacity: 1; }
+.logo-item img {
+  height: 100%; width: auto;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+/* ─── ARGUMENTS CLES ─── */
+.stats-section { background: var(--red); padding: 52px 6%; }
+.stats-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4,1fr);
+}
+.stat-card {
+  background: transparent; padding: 28px 24px;
+  border-right: 1px solid rgba(255,255,255,.15);
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.stat-card:last-child { border-right: none; }
+.stat-icon {
+  width: 54px; height: 54px;
+  background: rgba(255,255,255,.12);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.stat-n-txt {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 19px; font-weight: 900;
+  color: var(--white); letter-spacing: -.3px;
+  text-transform: uppercase; line-height: 1.15;
+}
+.stat-l { font-size: 12px; font-weight: 400; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+
+
+/* ─── SECTION TITLES ─── */
+.sec { padding: 100px 6%; }
+.sec-inner { max-width: 1280px; margin: 0 auto; }
+h2.sh {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(36px, 4.5vw, 56px);
+  font-weight: 900; text-transform: uppercase;
+  letter-spacing: -1.5px; line-height: .95;
+  color: var(--black); margin-bottom: 16px;
+}
+h2.sh .accent { color: var(--red); }
+h2.sh-white { color: var(--white); }
+h2.sh-white .accent { color: var(--red); }
+.slead {
+  font-size: 16px; font-weight: 300;
+  color: var(--b50); line-height: 1.75; max-width: 560px;
+}
+.slead-white { color: rgba(255,255,255,.45); }
+
+/* ─── FEATURES ─── */
+.features-section { background: var(--white); }
+.feat-header {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: end; margin-bottom: 56px;
+}
+.feat-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--b08);
+  border: 1px solid var(--b08);
+  border-radius: var(--rlg); overflow: hidden;
+}
+.fc {
+  background: var(--white); padding: 36px 30px;
+  position: relative; overflow: hidden;
+  transition: background .2s;
+}
+.fc:hover { background: var(--cream); }
+.fc-ghost {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 80px; font-weight: 900;
+  color: var(--b04); line-height: 1;
+  letter-spacing: -3px;
+  position: absolute; top: 10px; right: 16px;
+  pointer-events: none; user-select: none;
+}
+.fc-tag {
+  display: inline-block; margin-bottom: 16px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--red); background: var(--red-light);
+  padding: 4px 12px; border-radius: 20px;
+}
+.fc-title {
+  font-size: 20px; font-weight: 800;
+  color: var(--black); margin-bottom: 10px;
+  letter-spacing: -.3px;
+}
+.fc-desc {
+  font-size: 14px; font-weight: 300;
+  color: var(--b50); line-height: 1.7;
+}
+.fc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+.fc-chip {
+  font-size: 11px; font-weight: 600;
+  color: var(--b50); border: 1px solid var(--b20);
+  border-radius: 20px; padding: 3px 10px;
+}
+
+/* ─── APP MOCKUP ─── */
+.mockup-section { background: var(--black); }
+.mockup-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: 0.9fr 1.1fr;
+  gap: 80px; align-items: center;
+}
+.mockup-eyebrow { color: var(--red) !important; }
+.mockup-eyebrow::before { background: var(--red) !important; }
+.mock-list { list-style: none; display: flex; flex-direction: column; gap: 0; margin-top: 32px; }
+.mock-list li {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  font-size: 15px; font-weight: 400;
+  color: rgba(255,255,255,.65);
+}
+.mock-list li:last-child { border-bottom: none; }
+.li-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 900;
+  color: var(--red); letter-spacing: 1px;
+  flex-shrink: 0; padding-top: 3px; min-width: 26px;
+}
+
+/* App frame */
+.app-frame {
+  background: #141414;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,.6);
+}
+.app-topbar {
+  background: #0D0D0D;
+  padding: 13px 18px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.app-dots { display: flex; gap: 6px; }
+.app-dots span { width: 9px; height: 9px; border-radius: 50%; }
+.app-title-bar {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,.2);
+}
+.app-date { margin-left: auto; font-size: 10px; color: rgba(255,255,255,.18); }
+.app-body { padding: 18px; }
+.app-sec-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: rgba(255,255,255,.22);
+  margin-bottom: 10px;
+}
+.rooms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 18px; }
+.room {
+  border-radius: 8px; padding: 12px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06);
+}
+.room.free { border-color: rgba(171,35,70,.3); background: rgba(171,35,70,.06); }
+.room-name { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.8); margin-bottom: 3px; }
+.room-status { font-size: 9px; display: flex; align-items: center; gap: 4px; }
+.room.free .room-status { color: var(--red); }
+.room.free .room-status::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--red); }
+.room.busy .room-status { color: rgba(255,255,255,.25); }
+.room.busy .room-status::before { content:''; width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.15); }
+.room-detail { font-size: 9px; color: rgba(255,255,255,.18); margin-top: 4px; }
+.vehs { display: flex; flex-direction: column; gap: 5px; }
+.veh {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 11px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.05);
+  border-radius: 7px;
+}
+.veh-name { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); }
+.veh-plate { font-size: 9px; color: rgba(255,255,255,.22); margin-top: 1px; }
+.veh-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: .5px;
+  padding: 3px 8px; border-radius: 20px;
+}
+.veh-badge.free { background: rgba(171,35,70,.18); color: var(--red); }
+.veh-badge.taken { background: rgba(255,255,255,.06); color: rgba(255,255,255,.25); }
+
+/* ─── DÉPLOIEMENT ─── */
+.deploy-section { background: var(--cream); }
+.deploy-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-top: 56px;
+}
+.deploy-card {
+  border-radius: var(--rlg); padding: 40px;
+  border: 2px solid transparent;
+  background: var(--white);
+  transition: border-color .2s;
+}
+.deploy-card.featured { border-color: var(--red); }
+.deploy-card:not(.featured):hover { border-color: var(--b20); }
+.d-pill {
+  display: inline-block;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 20px; margin-bottom: 18px;
+}
+.d-pill.saas { background: var(--b08); color: var(--black); }
+.d-pill.onprem { background: var(--red); color: var(--white); }
+.d-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 30px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: -.5px;
+  color: var(--black); margin-bottom: 10px;
+}
+.d-desc {
+  font-size: 14px; font-weight: 300; color: var(--b50);
+  line-height: 1.7; margin-bottom: 22px;
+}
+.d-feats { list-style: none; }
+.d-feats li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--b08);
+  font-size: 14px; font-weight: 500; color: var(--black);
+}
+.d-feats li:last-child { border-bottom: none; }
+.d-feats li::before {
+  content:''; width:5px; height:5px;
+  border-radius:50%; background:var(--red); flex-shrink:0;
+}
+
+/* ─── TESTIMONIALS ─── */
+.testi-section { background: var(--white); }
+.testi-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 20px; margin-top: 56px;
+}
+.testi-card {
+  border: 1px solid var(--b08); border-radius: var(--rlg);
+  padding: 32px; position: relative;
+}
+.testi-q {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 52px; font-weight: 900;
+  color: var(--red); opacity: .15;
+  line-height: 1; position: absolute; top: 18px; right: 22px;
+}
+.testi-txt {
+  font-size: 14px; font-weight: 300; font-style: italic;
+  color: var(--b80); line-height: 1.75; margin-bottom: 22px;
+}
+.testi-author { display: flex; align-items: center; gap: 12px; }
+.testi-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 900; color: var(--white);
+  flex-shrink: 0;
+}
+.testi-name { font-size: 13px; font-weight: 700; color: var(--black); }
+.testi-role { font-size: 12px; font-weight: 300; color: var(--b50); }
+
+/* ─── CTA FINAL ─── */
+.cta-section {
+  background: var(--black);
+  padding: 120px 6%; text-align: center;
+  position: relative; overflow: hidden;
+}
+.cta-bg-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 300px; font-weight: 900;
+  color: rgba(255,255,255,.025);
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  letter-spacing: -12px; white-space: nowrap;
+  pointer-events: none; user-select: none;
+}
+.cta-inner { position: relative; z-index: 2; }
+.cta-section h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(44px, 6vw, 78px);
+  font-weight: 900; text-transform: uppercase;
+  letter-spacing: -2px; line-height: .95;
+  color: var(--white); margin-bottom: 20px;
+}
+.cta-section h2 .accent { color: var(--red); }
+.cta-section p {
+  font-size: 17px; font-weight: 300;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 44px; line-height: 1.7;
+}
+.cta-btn {
+  display: inline-block;
+  background: var(--red); color: var(--white);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 16px 52px; border-radius: var(--r);
+  text-decoration: none;
+  transition: background .2s, transform .15s;
+}
+.cta-btn:hover { background: var(--red-dark); transform: translateY(-2px); }
+.cta-trust {
+  margin-top: 18px; font-size: 12px; font-weight: 400;
+  color: rgba(255,255,255,.18); letter-spacing: 1px;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--black);
+  border-top: 1px solid rgba(255,255,255,.06);
+  padding: 22px 6%;
+}
+.footer-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-logo {
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px; font-weight: 300;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: rgba(255,255,255,.25); text-decoration: none;
+}
+.footer-logo strong { font-weight: 900; }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a {
+  font-size: 12px; font-weight: 400;
+  color: rgba(255,255,255,.18); text-decoration: none;
+  transition: color .2s;
+}
+.footer-links a:hover { color: rgba(255,255,255,.5); }
+
+/* ─── COMPARATIF ─── */
+.comp-section { background: var(--cream); }
+.comp-intro {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: end; margin-bottom: 52px;
+}
+.comp-table-wrap {
+  border-radius: var(--rlg);
+  overflow: hidden;
+  border: 1px solid var(--b08);
+  overflow-x: auto;
+}
+.comp-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 14px; min-width: 620px;
+}
+.comp-table thead tr th {
+  padding: 18px 20px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px; font-weight: 800;
+  letter-spacing: .3px;
+  text-align: center;
+  vertical-align: middle;
+}
+.th-feat {
+  background: var(--navy);
+  color: var(--white);
+  text-align: left !important;
+  width: 52%;
+  font-size: 15px;
+}
+.th-sans {
+  background: #E4E4EF;
+  color: #5A5870;
+  width: 24%;
+}
+.th-er {
+  background: var(--red);
+  color: var(--white);
+  width: 24%;
+}
+.comp-table tbody tr { border-bottom: 1px solid var(--b08); }
+.comp-table tbody tr:last-child { border-bottom: none; }
+.comp-table tbody tr:nth-child(odd) td { background: var(--white); }
+.comp-table tbody tr:nth-child(even) td { background: #FAFAFA; }
+.comp-table tbody tr:hover td { background: var(--navy-light); transition: background .15s; }
+.td-feat {
+  padding: 13px 20px;
+  font-size: 13px; font-weight: 400;
+  color: var(--black); line-height: 1.5;
+  border-right: 1px solid var(--b08);
+}
+.td-feat strong { font-weight: 700; color: var(--navy); }
+.td-sans, .td-er {
+  padding: 13px 16px;
+  text-align: center; vertical-middle: middle;
+  font-size: 12px; font-weight: 500;
+  border-right: 1px solid var(--b08);
+  line-height: 1.4;
+}
+.td-er:last-child { border-right: none; }
+.ico-check {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--red); color: var(--white);
+  font-size: 11px; font-weight: 900;
+  margin: 0 auto;
+}
+.ico-cross {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #E4E4EF; color: #9996B0;
+  font-size: 13px; font-weight: 700;
+  margin: 0 auto;
+}
+.txt-er {
+  font-size: 11px; font-weight: 700;
+  color: var(--red-dark); line-height: 1.3;
+}
+.txt-sans {
+  font-size: 11px; font-weight: 400;
+  color: #9996B0; font-style: italic; line-height: 1.3;
+}
+.comp-cta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 24px; padding: 20px 28px;
+  background: var(--navy);
+  border-radius: var(--rlg);
+  flex-wrap: wrap; gap: 16px;
+}
+.comp-cta p {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: -.3px;
+  color: var(--white);
+}
+.comp-cta p span { color: #AB2346; }
+.comp-cta a {
+  background: var(--red); color: var(--white);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 12px 28px; border-radius: var(--r);
+  text-decoration: none; white-space: nowrap;
+  transition: background .2s;
+}
+.comp-cta a:hover { background: var(--red-dark); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 960px) {
+  .hero-inner, .mockup-inner, .deploy-grid, .feat-header, .comp-intro { grid-template-columns: 1fr; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .form-box { position: static; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#" class="nav-logo">EASY<strong>REQUEST</strong></a>
+  <div class="nav-right">
+    <a href="#fonctionnalites" class="nav-link">Fonctionnalités</a>
+    <a href="#comparatif" class="nav-link">Comparatif</a>
+    <a href="#deploiement" class="nav-link">Déploiement</a>
+    <a href="#formulaire" class="nav-cta">Demander une démo</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="haut">
+  <div class="hero-inner">
+
+    <div>
+      <div class="eyebrow">Solution française tout-en-un</div>
+      <h1>Gérez vos<br>salles, bureaux<br>et <span class="accent">véhicules</span><br>en un seul outil.</h1>
+      <p class="hero-sub">Le logiciel de réservation plébiscité par les DSI, organismes publics et centres d'affaires. SaaS ou On Premise, données hébergées en France.</p>
+      <ul class="bullets">
+        <li>Réservation de salles, bureaux flexibles et matériel</li>
+        <li>Gestion de flotte automobile intégrée</li>
+        <li>Données souveraines — conformité RGPD garantie</li>
+        <li>Opérationnel en 48h, prise en main en 15 min</li>
+      </ul>
+      <div class="kpis">
+        <div>
+          <div class="kpi-num">500<sup>+</sup></div>
+          <div class="kpi-lbl">Organisations utilisatrices</div>
+        </div>
+        <div class="kpi-sep"></div>
+        <div>
+          <div class="kpi-num">98<sup>%</sup></div>
+          <div class="kpi-lbl">Taux de satisfaction</div>
+        </div>
+        <div class="kpi-sep"></div>
+        <div>
+          <div class="kpi-num">4<sup style="font-size:14px;"> en 1</sup></div>
+          <div class="kpi-lbl">Modules unifiés</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE -->
+    <div class="form-box" id="formulaire">
+      <div class="form-h">Demander une démo</div>
+      <div class="form-sub-label">Réponse sous 24h · Démo personnalisée 30 min</div>
+
+      <div class="frow">
+        <div class="fg"><label>Prénom</label><input type="text" placeholder="Marie"></div>
+        <div class="fg"><label>Nom</label><input type="text" placeholder="Dupont"></div>
+      </div>
+      <div class="frow full">
+        <div class="fg"><label>Email professionnel</label><input type="email" placeholder="marie.dupont@entreprise.fr"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Organisation</label><input type="text" placeholder="Votre structure"></div>
+        <div class="fg">
+          <label>Secteur</label>
+          <select>
+            <option value="" disabled selected>Choisir…</option>
+            <option>Organisme public / Collectivité</option>
+            <option>DSI / Direction IT</option>
+            <option>Centre d'affaires</option>
+            <option>Entreprise privée</option>
+            <option>Autre</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow full">
+        <div class="fg">
+          <label>Besoin principal</label>
+          <select>
+            <option value="" disabled selected>Sélectionner…</option>
+            <option>Réservation de salles / bureaux</option>
+            <option>Gestion de flotte automobile</option>
+            <option>Gestion de matériel</option>
+            <option>Solution complète tout-en-un</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-submit">Demander ma démo gratuite →</button>
+      <div class="form-legal">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x=".75" y="4.25" width="10.5" height="7" rx="1.5" stroke="currentColor" stroke-width="1"/><path d="M3.5 4.25V3a2.5 2.5 0 015 0v1.25" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        Données sécurisées — Aucune carte bancaire requise
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── LOGOS ── -->
+<div class="logos-strip">
+  <div class="logos-inner">
+    <span class="logos-lbl">Ils nous font confiance</span>
+    <div class="logos-items">
+      <div class="logo-item" title="Ville de Lyon">
+        <img src="https://upload.wikimedia.org/wikipedia/fr/thumb/d/d6/Logo_ville_lyon.svg/400px-Logo_ville_lyon.svg.png" alt="Ville de Lyon" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Ville de Lyon</span>'">
+      </div>
+      <div class="logo-item" title="CHU Grenoble Alpes">
+        <img src="https://www.chu-grenoble.fr/sites/default/files/styles/large/public/2021-10/logo_chugrenoble.png" alt="CHU Grenoble Alpes" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>CHU Grenoble</span>'">
+      </div>
+      <div class="logo-item" title="Nexity">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Nexity_logo.svg/400px-Nexity_logo.svg.png" alt="Nexity" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Nexity</span>'">
+      </div>
+      <div class="logo-item" title="Université Paris-Saclay">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Logo_Universit%C3%A9_Paris-Saclay.svg/400px-Logo_Universit%C3%A9_Paris-Saclay.svg.png" alt="Université Paris-Saclay" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Univ. Paris-Saclay</span>'">
+      </div>
+      <div class="logo-item" title="Région Auvergne-Rhône-Alpes">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Logo_r%C3%A9gion_auvergne-rh%C3%B4ne-alpes.svg/400px-Logo_r%C3%A9gion_auvergne-rh%C3%B4ne-alpes.svg.png" alt="Région Auvergne-Rhône-Alpes" onerror="this.parentElement.innerHTML='<span style=\'font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;\'>Région AuRA</span>'">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ARGUMENTS CLÉS (rouge) ── -->
+<section class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 3L4 8.5v7c0 6.5 5.2 10.8 12 12.5 6.8-1.7 12-6 12-12.5v-7L16 3z" stroke="white" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M11 16l3 3 7-7" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="stat-n-txt">Solution 100% française</div>
+      <div class="stat-l">Développé et supporté en France, par des experts métier</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><ellipse cx="16" cy="16" rx="12" ry="7" stroke="white" stroke-width="1.8"/><path d="M4 16c0 3.9 5.4 7 12 7s12-3.1 12-7" stroke="white" stroke-width="1.8"/><line x1="16" y1="9" x2="16" y2="23" stroke="white" stroke-width="1.8"/><line x1="4" y1="16" x2="28" y2="16" stroke="white" stroke-width="1.8"/></svg>
+      </div>
+      <div class="stat-n-txt">Données hébergées en France</div>
+      <div class="stat-l">Serveurs OVH France — vos données ne quittent jamais le territoire</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="4" y="10" width="24" height="16" rx="3" stroke="white" stroke-width="1.8"/><path d="M10 10V8a6 6 0 0112 0v2" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="18" r="2" fill="white"/></svg>
+      </div>
+      <div class="stat-n-txt">Conformité RGPD garantie</div>
+      <div class="stat-l">Architecture conforme, DPA disponible, audit sur demande</div>
+    </div>
+    <div class="stat-card" style="border-right:none;">
+      <div class="stat-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="3" y="6" width="11" height="20" rx="2" stroke="white" stroke-width="1.8"/><rect x="18" y="6" width="11" height="20" rx="2" stroke="white" stroke-width="1.8"/><path d="M14 16h4" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <div class="stat-n-txt">SaaS ou On Premise</div>
+      <div class="stat-l">Déployé dans votre datacenter ou dans le cloud — votre choix</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="sec features-section" id="fonctionnalites">
+  <div class="sec-inner">
+    <div class="feat-header">
+      <div>
+        <div class="eyebrow">La plateforme</div>
+        <h2 class="sh">Tout ce dont vous avez besoin,<br><span class="accent">dans un seul outil.</span></h2>
+      </div>
+      <p class="slead">Contrairement aux solutions spécialisées mono-produit, EasyRequest centralise la gestion de toutes vos ressources internes depuis une interface unique.</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="fc">
+        <span class="fc-ghost">01</span>
+        <span class="fc-tag">Salles &amp; réunions</span>
+        <div class="fc-title">Réservation de salles</div>
+        <div class="fc-desc">Calendrier partagé, gestion des équipements, affichage écran en temps réel, annulation automatique. Pour salles de réunion, amphithéâtres et espaces événementiels.</div>
+        <div class="fc-chips"><span class="fc-chip">Organismes publics</span><span class="fc-chip">DSI</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">02</span>
+        <span class="fc-tag">Flex Office</span>
+        <div class="fc-title">Bureaux flexibles</div>
+        <div class="fc-desc">Hot desking, gestion de présence, plan interactif des bureaux. Visualisez l'occupation en temps réel et optimisez vos espaces de travail.</div>
+        <div class="fc-chips"><span class="fc-chip">Flex Office</span><span class="fc-chip">RH</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">03</span>
+        <span class="fc-tag">Flotte automobile</span>
+        <div class="fc-title">Véhicules de service</div>
+        <div class="fc-desc">Réservation de véhicules, suivi des coûts, gestion des carburants et maintenances. Adapté aux flottes de collectivités et entreprises.</div>
+        <div class="fc-chips"><span class="fc-chip">Collectivités</span><span class="fc-chip">Flottes</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">04</span>
+        <span class="fc-tag">Matériel &amp; équipements</span>
+        <div class="fc-title">Prêt de matériel</div>
+        <div class="fc-desc">Prêt de matériel IT, téléphones, vidéoprojecteurs. Historique des utilisations, alertes de retour, gestion des stocks en temps réel.</div>
+        <div class="fc-chips"><span class="fc-chip">IT</span><span class="fc-chip">Logistique</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">05</span>
+        <span class="fc-tag">Intégration &amp; SSO</span>
+        <div class="fc-title">Connexion à votre SI</div>
+        <div class="fc-desc">Active Directory, LDAP, SSO, Office 365, Google Workspace. S'intègre à votre environnement IT existant sans friction ni double saisie.</div>
+        <div class="fc-chips"><span class="fc-chip">DSI</span><span class="fc-chip">Sécurité</span></div>
+      </div>
+      <div class="fc">
+        <span class="fc-ghost">06</span>
+        <span class="fc-tag">Pilotage</span>
+        <div class="fc-title">Reporting &amp; statistiques</div>
+        <div class="fc-desc">Taux d'occupation, coûts par service, exports PDF/Excel. Tableaux de bord personnalisables pour vos reportings internes et comités de direction.</div>
+        <div class="fc-chips"><span class="fc-chip">Direction</span><span class="fc-chip">Contrôle de gestion</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMPARATIF ── -->
+<section class="sec comp-section" id="comparatif">
+  <div class="sec-inner">
+
+    <div class="comp-intro">
+      <div>
+        <div class="eyebrow">Pourquoi EasyRequest</div>
+        <h2 class="sh">Avec ou sans logiciel :<br><span class="accent">la différence est claire.</span></h2>
+      </div>
+      <p class="slead">Gérer ses ressources manuellement, c'est multiplier les erreurs, les doublons et les pertes de temps. Voici concrètement ce que change EasyRequest.</p>
+    </div>
+
+    <div class="comp-table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th class="th-feat">Fonctionnalités</th>
+            <th class="th-sans">Sans logiciel</th>
+            <th class="th-er">Easy Request</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-feat"><strong>Gestion avec gestionnaire</strong> (saisie, renseignements, modifications, annulation…)</td>
+            <td class="td-sans"><span class="txt-sans">Dépend du nombre de salles</span></td>
+            <td class="td-er"><span class="txt-er">Autonomie sur la gestion + contrôle par un gestionnaire possible</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Gestion sans gestionnaire</strong> (saisie, renseignements, modifications, annulation…)</td>
+            <td class="td-sans"><span class="txt-sans">Saisie manuelle sur fichier interne</span></td>
+            <td class="td-er"><span class="txt-er">Autonomie complète sur la gestion de réservation</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Risques d'erreurs</strong> (doublon réservation, oubli réservation)</td>
+            <td class="td-sans"><span class="txt-sans">Saisie manuelle — risque accru</span></td>
+            <td class="td-er"><span class="txt-er">Mail de confirmation/rappels · Doublon impossible</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat">Gestion des <strong>prestations &amp; coûts associés</strong> (matériel, services de courtoisie…)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Planification des prestations</strong> auprès des gestionnaires &amp; des prestataires</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Affichage en temps réel</strong> (code couleur, tenue compte des temps de préparation ante/post événement)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Support d'utilisation</strong> de la plateforme</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Compatibilité &amp; synchronisation</strong> avec outils internes (outils RH, comptabilité, messagerie, contrôle d'accès…)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Capacité de salles</strong> gérées et nombre de participants</td>
+            <td class="td-sans"><span class="txt-sans">Limité</span></td>
+            <td class="td-er"><span class="txt-er">Illimité</span></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Gestion des coûts</strong> (estimation et facturation)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Statistiques</strong> (taux présence, taux absence, taux participation…)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Gestion des droits</strong> (accès restreints ou complets selon profils)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Paramétrages personnalisés</strong>, aide à l'installation, conseils d'utilisation</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+          <tr>
+            <td class="td-feat"><strong>Plébiscités par les utilisateurs</strong> (intuitif, support réactif…)</td>
+            <td class="td-sans"><div class="ico-cross">✕</div></td>
+            <td class="td-er"><div class="ico-check">✓</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="comp-cta">
+      <p>14 raisons de choisir <span>EasyRequest</span> plutôt que de faire sans.</p>
+      <a href="#formulaire">Demander une démo gratuite →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── MOCKUP ── -->
+<section class="sec mockup-section">
+  <div class="mockup-inner">
+    <div>
+      <div class="eyebrow mockup-eyebrow">Interface</div>
+      <h2 class="sh sh-white">Simple à utiliser.<br><span class="accent">Puissant</span><br>à administrer.</h2>
+      <p class="slead slead-white">Opérationnel en 48h. Pris en main en 15 minutes par vos collaborateurs, sans formation spécifique.</p>
+      <ul class="mock-list">
+        <li><span class="li-num">→</span>Réservation en 3 clics depuis PC, mobile ou tablette</li>
+        <li><span class="li-num">→</span>Affichage temps réel sur écrans de couloir</li>
+        <li><span class="li-num">→</span>Notifications automatiques email et SMS</li>
+        <li><span class="li-num">→</span>Interface personnalisable à vos couleurs</li>
+        <li><span class="li-num">→</span>Administration déléguée par site ou service</li>
+      </ul>
+    </div>
+
+    <div class="app-frame">
+      <div class="app-topbar">
+        <div class="app-dots">
+          <span style="background:#ff5f57;"></span>
+          <span style="background:#ffbd2e;"></span>
+          <span style="background:#28ca41;"></span>
+        </div>
+        <span class="app-title-bar">EASYREQUEST · TABLEAU DE BORD</span>
+        <span class="app-date">Mar. 24 Mars 2026</span>
+      </div>
+      <div class="app-body">
+        <div class="app-sec-label">Salles disponibles — Bâtiment principal</div>
+        <div class="rooms-grid">
+          <div class="room free">
+            <div class="room-name">Salle Lyon</div>
+            <div class="room-status">Disponible</div>
+            <div class="room-detail">Prochaine résa : 14h00</div>
+          </div>
+          <div class="room busy">
+            <div class="room-name">Salle Paris</div>
+            <div class="room-status">Occupée jusqu'à 13h</div>
+            <div class="room-detail">M. Dupont — Réunion DSI</div>
+          </div>
+          <div class="room free">
+            <div class="room-name">Amphi Grenoble</div>
+            <div class="room-status">Disponible</div>
+            <div class="room-detail">Aucune résa aujourd'hui</div>
+          </div>
+          <div class="room busy">
+            <div class="room-name">Bureau Flex 12</div>
+            <div class="room-status">Réservé</div>
+            <div class="room-detail">M. Martin — Hot desk</div>
+          </div>
+        </div>
+        <div class="app-sec-label">Véhicules de service</div>
+        <div class="vehs">
+          <div class="veh">
+            <div><div class="veh-name">Peugeot 308 Break</div><div class="veh-plate">AB-123-CD</div></div>
+            <span class="veh-badge free">Disponible</span>
+          </div>
+          <div class="veh">
+            <div><div class="veh-name">Renault Zoé électrique</div><div class="veh-plate">EF-456-GH</div></div>
+            <span class="veh-badge taken">Retour 17h30</span>
+          </div>
+          <div class="veh">
+            <div><div class="veh-name">Citroën Berlingo</div><div class="veh-plate">IJ-789-KL</div></div>
+            <span class="veh-badge free">Disponible</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DÉPLOIEMENT ── -->
+<section class="sec deploy-section" id="deploiement">
+  <div class="sec-inner">
+    <div class="eyebrow">Déploiement</div>
+    <h2 class="sh">Votre infrastructure,<br><span class="accent">vos règles.</span></h2>
+    <p class="slead">EasyRequest est la seule solution proposant le choix entre SaaS et installation locale — une flexibilité décisive pour les secteurs sensibles.</p>
+    <div class="deploy-grid">
+      <div class="deploy-card">
+        <span class="d-pill saas">SaaS Cloud</span>
+        <div class="d-title">Démarrez en 48h</div>
+        <div class="d-desc">Hébergé sur nos serveurs français, sans infrastructure à gérer. Idéal pour les PME et organisations sans contrainte IT spécifique.</div>
+        <ul class="d-feats">
+          <li>Mise en service immédiate</li>
+          <li>Mises à jour automatiques incluses</li>
+          <li>Serveurs OVH France — RGPD</li>
+          <li>Sauvegarde quotidienne incluse</li>
+          <li>Support dédié 5j/7</li>
+        </ul>
+      </div>
+      <div class="deploy-card featured">
+        <span class="d-pill onprem">On Premise</span>
+        <div class="d-title">Maîtrise totale</div>
+        <div class="d-desc">Installation sur vos serveurs, dans votre datacenter ou cloud privé. Requis pour les organismes publics et secteurs à données sensibles.</div>
+        <ul class="d-feats">
+          <li>Données sur votre propre infrastructure</li>
+          <li>Isolation réseau complète</li>
+          <li>Conformité HDS / NIS2 possible</li>
+          <li>Intégration LDAP / Active Directory native</li>
+          <li>Accompagnement technique dédié</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="sec testi-section">
+  <div class="sec-inner">
+    <div class="eyebrow">Témoignages</div>
+    <h2 class="sh">Ce que disent<br><span class="accent">nos clients.</span></h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <span class="testi-q">"</span>
+        <p class="testi-txt">Nous gérions les réservations de salles par email. EasyRequest a tout changé : moins de conflits, plus de sérénité pour les équipes et une vraie visibilité sur l'occupation réelle.</p>
+        <div class="testi-author">
+          <div class="testi-av">ML</div>
+          <div>
+            <div class="testi-name">Marie Leconte</div>
+            <div class="testi-role">DSI — Collectivité territoriale, Lyon</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <span class="testi-q">"</span>
+        <p class="testi-txt">Le déploiement On Premise était un prérequis non négociable pour nous. EasyRequest est la seule solution qui le proposait avec une interface aussi simple. Nos agents l'ont adopté sans formation.</p>
+        <div class="testi-author">
+          <div class="testi-av">PT</div>
+          <div>
+            <div class="testi-name">Philippe Tournier</div>
+            <div class="testi-role">Directeur IT — CHU, Grenoble</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <span class="testi-q">"</span>
+        <p class="testi-txt">On utilisait 3 outils différents pour les salles, la flotte et le matériel. Aujourd'hui tout est dans EasyRequest. Le gain de temps est réel, et le coût global a significativement baissé.</p>
+        <div class="testi-author">
+          <div class="testi-av">SB</div>
+          <div>
+            <div class="testi-name">Sophie Bernard</div>
+            <div class="testi-role">Responsable Facilities — Centre d'affaires, Paris</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA FINAL ── -->
+<section class="cta-section">
+  <div class="cta-bg-text">EASYREQUEST</div>
+  <div class="cta-inner">
+    <div class="eyebrow" style="justify-content:center; color:var(--red);">Sans engagement · Réponse sous 24h</div>
+    <h2>Prêt à simplifier<br>la gestion de vos <span class="accent">ressources ?</span></h2>
+    <p>Rejoignez 500+ organisations françaises.<br>Démo gratuite, personnalisée, en 30 minutes.</p>
+    <a href="#formulaire" class="cta-btn">Demander ma démo gratuite →</a>
+    <div class="cta-trust">Sans carte bancaire · Démo personnalisée · Données sécurisées</div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="footer-logo">EASY<strong>REQUEST</strong></a>
+    <div class="footer-links">
+      <a href="#">Mentions légales</a>
+      <a href="#">Politique RGPD</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
